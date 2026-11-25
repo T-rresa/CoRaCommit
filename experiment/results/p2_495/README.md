@@ -74,6 +74,12 @@ For the 5-exemplar condition, add `--no-exemplar-cap` and write to
 `experiment/outputs/leakage/p2_tool_495_5ex.jsonl`. Fill the API key in the
 environment file before running.
 
+## Retrieval ablation
+
+`retrieval_ablation.md` compares the no-retrieval and top-5 conditions on the
+495 test queries with the same model and decoding settings; see
+`experiment/scripts/ablate_p2_retrieval.py`.
+
 ## Caveats
 
 - The pool has 110,644 docs, not 118,053: 15,031 corpus docs without CodeBERT vectors were skipped.

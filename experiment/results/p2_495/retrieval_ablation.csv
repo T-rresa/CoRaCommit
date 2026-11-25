@@ -1,0 +1,4 @@
+﻿setting,n,BLEU,ROUGE-L,METEOR,CIDEr
+P2-off (no retrieval),495,4.5405,19.2336,20.3583,0.3673
+P2-on (top-5),495,6.2117,23.2227,20.9765,0.6081
+Delta (on - off),495,1.6713,3.9891,0.6182,0.2408

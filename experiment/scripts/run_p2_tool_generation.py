@@ -12,6 +12,7 @@ Model: SiliconFlow deepseek-ai/DeepSeek-V3.2, temperature=0, max_tokens=1024.
 
 Run:
   python experiment/scripts/run_p2_tool_generation.py
+  python experiment/scripts/run_p2_tool_generation.py --no-retrieval
 """
 
 import argparse
@@ -82,9 +83,11 @@ def build_prompt(diff, examples, no_exemplar_cap=False):
             f"Commit message:\n{ex.get('message', '')}\n"
         )
         included.append(str(ex.get("commit_id")))
+    prefix = f"\n{SYSTEM}\n\n{FORMAT}\n\n{STYLE}\n\n"
+    if examples:
+        prefix += f"Here are relevant examples:\n{examples_text}\n"
     text = (
-        f"\n{SYSTEM}\n\n{FORMAT}\n\n{STYLE}\n\n"
-        f"Here are relevant examples:\n{examples_text}\n"
+        f"{prefix}"
         f"Now generate a commit message for the following diff:\n\n{diff}\n\n{OUTPUT}\n"
     )
     return text, included
@@ -131,6 +134,8 @@ class Runner:
                 if r.status_code == 429 or 500 <= r.status_code < 600:
                     raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
                 if r.status_code != 200:
+                    with self.lock:
+                        self.failed += 1
                     return {"id": task["id"], "status": "error", "http_status": r.status_code, "error": r.text[:1000], "elapsed": elapsed}
                 body = r.json()
                 content = body["choices"][0]["message"]["content"]
@@ -203,15 +208,24 @@ def main():
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--no-exemplar-cap", action="store_true",
                         help="disable the 6000/2000 char exemplar diff cap")
+    parser.add_argument("--no-retrieval", action="store_true",
+                        help="build a diff-only prompt without any retrieved exemplars")
     args = parser.parse_args()
 
     load_env(args.env_file)
-    test = {str(r["id"]): r for r in read_jsonl(args.test)}
+    test_rows = list(read_jsonl(args.test))
+    test = {str(r["id"]): r for r in test_rows}
     tasks = []
-    for r in read_jsonl(args.top5):
+    if args.no_retrieval:
+        if args.output == str(DEFAULT_OUT):
+            args.output = str(DEFAULT_OUT.with_name("p2_tool_495_noretrieval.jsonl"))
+        source_rows = [{"id": q["id"], "top5": []} for q in test_rows]
+    else:
+        source_rows = read_jsonl(args.top5)
+    for r in source_rows:
         sid = str(r["id"])
         q = test[sid]
-        examples = r.get("top5", [])
+        examples = [] if args.no_retrieval else r.get("top5", [])
         text, included = build_prompt(q.get("diff", ""), examples, args.no_exemplar_cap)
         tasks.append({
             "id": q["id"],

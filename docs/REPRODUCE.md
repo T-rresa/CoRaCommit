@@ -65,14 +65,24 @@ The Table 3 pipeline is defined in `experiment/scripts/score_merged.py`
    ```bash
    python experiment/scripts/run_p2_tool_generation.py --no-exemplar-cap
    ```
-4. Score with both pipelines:
+4. Generate the no-retrieval ablation condition:
+   ```bash
+   python experiment/scripts/run_p2_tool_generation.py --no-retrieval \
+     --output experiment/outputs/leakage/p2_tool_495_noretrieval.jsonl
+   python experiment/scripts/ablate_p2_retrieval.py
+   ```
+5. Score with both pipelines:
    ```bash
    python experiment/scripts/score_p2_tool_table3.py
    python experiment/scripts/score_p2_test_plugins_coracmg.py
    ```
 
 Outputs are under `experiment/outputs/leakage/` and
-`experiment/results/p2_495/`.
+`experiment/results/p2_495/`; the ablation table is
+`experiment/results/p2_495/retrieval_ablation.md`.
+
+The METEOR difference between retrieval and no retrieval is small and not
+statistically significant (Δ = +0.62; 95% CI [−0.33, 1.59]).
 
 ## CoRaCMG-prompt diagnostic
 

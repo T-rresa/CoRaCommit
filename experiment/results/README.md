@@ -15,7 +15,10 @@ paper's numbers.
 |---|---|---|
 | `table3/` | Paper Table 3 plugin comparison | `merged_aligned_945_summary_hf.csv` (paper Table 3; NLTK METEOR). `score_merged.py` now emits the same NLTK summary under `experiment/outputs/plugin_comparison/`. |
 | `coracmg_prompt_945/` | 945-sample CoRaCMG-prompt validation | diagnostic report and score tables |
-| `p2_495/` | 495-sample leakage-controlled P2 | test set, 1-exemplar and 5-exemplar tool outputs, CoRaCMG/Table 3 scores, leakage audit |
+| `p2_495/` | 495-sample leakage-controlled P2 | test set, no-retrieval/1-exemplar/5-exemplar outputs, CoRaCMG/Table 3 scores, leakage audit, and `retrieval_ablation.md` |
+
+The P2 METEOR difference between retrieval and no retrieval is small and not
+statistically significant (Δ = +0.62; 95% CI [−0.33, 1.59]).
 
 Not tracked here (large/intermediate): `experiment/outputs/coracmg_prompt/cora_prompt_945*.jsonl`,
 `experiment/outputs/retrieval/top5_945.jsonl`,

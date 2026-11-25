@@ -30,6 +30,7 @@ This branch keeps three experiment groups:
 | `score_merged.py`, `summarize_scored_results.py` | Paper Table 3 plugin comparison |
 | `build_leakage_split.py`, `retrieve_p2_top5.py`, `run_p2_tool_generation.py` | 495 P2 generation |
 | `score_p2_tool_table3.py`, `score_p2_test_plugins_coracmg.py` | 495 P2 scoring |
+| `ablate_p2_retrieval.py` | 495 P2 no-retrieval vs top-5 ablation |
 
 ## Results
 
@@ -37,7 +38,8 @@ This branch keeps three experiment groups:
 
 - `results/table3/` — Table 3 summaries.
 - `results/coracmg_prompt_945/` — 945-sample diagnostic and scores.
-- `results/p2_495/` — 495-sample test set, tool outputs, and scores.
+- `results/p2_495/` — 495-sample test set, 1/5-exemplar and no-retrieval outputs,
+  scores, leakage audit, and the retrieval ablation table.
 
 The large `*_tasks.jsonl`, `top5_*.jsonl`, pool index, and per-sample 945/495
 JSONL files stay under `outputs/` and are distributed separately (release
