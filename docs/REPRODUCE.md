@@ -75,6 +75,7 @@ The Table 3 pipeline is defined in `experiment/scripts/score_merged.py`
    ```bash
    python experiment/scripts/score_p2_tool_table3.py
    python experiment/scripts/score_p2_test_plugins_coracmg.py
+   python experiment/scripts/score_p2_comparison_table3.py
    ```
 
 Outputs are under `experiment/outputs/leakage/` and

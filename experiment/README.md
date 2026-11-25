@@ -29,7 +29,7 @@ This branch keeps three experiment groups:
 | `run_coracmg_prompt_experiment.py`, `score_coracmg_prompt_results.py` | 945 CoRaCMG prompt |
 | `score_merged.py`, `summarize_scored_results.py` | Paper Table 3 plugin comparison |
 | `build_leakage_split.py`, `retrieve_p2_top5.py`, `run_p2_tool_generation.py` | 495 P2 generation |
-| `score_p2_tool_table3.py`, `score_p2_test_plugins_coracmg.py` | 495 P2 scoring |
+| `score_p2_tool_table3.py`, `score_p2_test_plugins_coracmg.py`, `score_p2_comparison_table3.py` | 495 P2 scoring and comparison |
 | `ablate_p2_retrieval.py` | 495 P2 no-retrieval vs top-5 ablation |
 
 ## Results

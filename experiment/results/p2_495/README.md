@@ -74,6 +74,11 @@ For the 5-exemplar condition, add `--no-exemplar-cap` and write to
 `experiment/outputs/leakage/p2_tool_495_5ex.jsonl`. Fill the API key in the
 environment file before running.
 
+## Comparison table
+
+`p2_495_comparison_table3.md` compares the three baseline extensions and
+CoRaCommit on the 495 test ids with the Table 3 metric pipeline.
+
 ## Retrieval ablation
 
 `retrieval_ablation.md` compares the no-retrieval and top-5 conditions on the
