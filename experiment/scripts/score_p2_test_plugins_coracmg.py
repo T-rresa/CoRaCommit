@@ -101,7 +101,10 @@ def main():
     Path(args.output_csv).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output_md).parent.mkdir(parents=True, exist_ok=True)
 
-    test_ids = [str(r["id"]) for r in read_jsonl(args.test)]
+    test_ids = sorted(
+        (str(r["id"]) for r in read_jsonl(args.test)),
+        key=lambda x: int(x) if x.isdigit() else x,
+    )
     test_set = set(test_ids)
     scored = {str(r["id"]): r for r in read_jsonl(args.scored)}
     missing = [i for i in test_ids if i not in scored]

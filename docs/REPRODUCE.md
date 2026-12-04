@@ -1,5 +1,9 @@
 # Reproducing the experiments
 
+This document reproduces the evaluation reported in the paper: the
+495-query leakage-controlled comparison (Table 3) and its no-retrieval
+ablation, both scored with the CoRaCMG metric protocol.
+
 ## Environment
 
 ```bash
@@ -9,102 +13,106 @@ pip install -r experiment/requirements.txt
 python -m nltk.downloader punkt punkt_tab wordnet omw-1.4
 ```
 
+CIDEr uses CoRaCMG's metric code, so clone CoRaCMG and point
+`CORACMG_METRIC_DIR` at its metric directory:
+
+```bash
+git clone https://github.com/riverBag/CoRaCMG /path/to/CoRaCMG
+export CORACMG_METRIC_DIR=/path/to/CoRaCMG/scripts/metric
+```
+
+Generation calls SiliconFlow's OpenAI-compatible endpoint; put the key in
+`experiment/configs/.env.siliconflow`:
+
+```bash
+SILICONFLOW_API_KEY=...
+```
+
 ## Inputs
 
 | Input | Path |
 |---|---|
-| 945 evaluation samples | `experiment/inputs/sample_commit.jsonl` |
-| Full corpus | `resource/docs.jsonl` + `resource/embeddings` + `resource/faiss` |
-| Demo corpus | `resource_demo/` |
-| Plugin outputs | `experiment/inputs/raw/`, `experiment/inputs/aligned/` |
-| 945 top-5 retrieval input | `experiment/outputs/retrieval/top5_945.jsonl` (release archive) |
-| Curated result tables | `experiment/results/` |
+| 495-query test set | `experiment/outputs/leakage/leakage_test_495.jsonl` |
+| Strict P2 top-5 exemplars | `experiment/outputs/leakage/top5_p2_strict_495.jsonl` |
+| Repository-disjoint split | `experiment/results/p2_495/split_repo_disjoint_22.json` |
+| Plugin outputs (aligned, re-scored on the 495 ids) | `experiment/outputs/plugin_comparison/merged_aligned_945_scored_hf.jsonl` |
+| CoRaCommit outputs (paper condition) | `experiment/outputs/leakage/p2_tool_495_5ex.jsonl` |
+| CoRaCommit outputs (no retrieval) | `experiment/outputs/leakage/p2_tool_495_noretrieval.jsonl` |
 
-## Plugin comparison (Table 3)
-
-1. Ensure the four aligned outputs are present:
-   - `ai-commit#deepseek_output_aligned_945.jsonl`
-   - `auto_commit#output_messages_aligned_945.jsonl`
-   - `auto-gen-message#experiment_results_aligned_945.jsonl`
-   - `commit_sage#output_messages_aligned_945.jsonl`
-2. Score:
-   ```bash
-   python experiment/scripts/score_merged.py \
-     --config experiment/configs/score_config.json
-   python experiment/scripts/summarize_scored_results.py
-   ```
-3. Expected outputs:
-   - `experiment/outputs/plugin_comparison/merged_aligned_945_scored.jsonl`
-   - `experiment/outputs/plugin_comparison/merged_aligned_945_summary.csv`
-   - canonical paper result: `experiment/results/table3/merged_aligned_945_summary_hf.csv`
-
-`score_merged.py` now uses NLTK METEOR, so the generated
-`merged_aligned_945_summary.csv` should match the paper's
-`merged_aligned_945_summary_hf.csv` exactly:
+## Test set and retrieval
 
 ```bash
-diff experiment/outputs/plugin_comparison/merged_aligned_945_summary.csv \
-     experiment/results/table3/merged_aligned_945_summary_hf.csv
+python experiment/scripts/build_leakage_split.py
+python experiment/scripts/retrieve_p2_top5.py
 ```
 
-The Table 3 pipeline is defined in `experiment/scripts/score_merged.py`
-(sacrebleu BLEU, rouge_score ROUGE-L, NLTK METEOR, PTB/pycocoevalcap CIDEr).
+`build_leakage_split.py` holds out 22 repositories (seed 42), builds the
+retrieval pool from the remaining 28 repositories, and applies temporal,
+issue, and exact-hash filters. This yields 497 candidate queries; removing the
+two early-2014 P2a fallback queries leaves the 495-query test set.
 
-## Leakage-controlled P2
-
-1. Build the 22-repo split, pool-only index, and 497 candidate queries:
-   ```bash
-   python experiment/scripts/build_leakage_split.py
-   ```
-   Strict temporal/issue/hash filters leave the 495-query test set.
-2. Retrieve P2 top-5:
-   ```bash
-   python experiment/scripts/retrieve_p2_top5.py
-   ```
-3. Generate with the tool prompt and strict P2 top-5:
-   ```bash
-   python experiment/scripts/run_p2_tool_generation.py --no-exemplar-cap
-   ```
-4. Generate the no-retrieval ablation condition:
-   ```bash
-   python experiment/scripts/run_p2_tool_generation.py --no-retrieval \
-     --output experiment/outputs/leakage/p2_tool_495_noretrieval.jsonl
-   python experiment/scripts/ablate_p2_retrieval.py
-   ```
-5. Score with both pipelines:
-   ```bash
-   python experiment/scripts/score_p2_tool_table3.py
-   python experiment/scripts/score_p2_test_plugins_coracmg.py
-   python experiment/scripts/score_p2_comparison_table3.py
-   ```
-
-Outputs are under `experiment/outputs/leakage/` and
-`experiment/results/p2_495/`; the ablation table is
-`experiment/results/p2_495/retrieval_ablation.md`.
-
-The METEOR difference between retrieval and no retrieval is small and not
-statistically significant (Δ = +0.62; 95% CI [−0.33, 1.59]).
-
-## CoRaCMG-prompt diagnostic
+## Generation
 
 ```bash
-python experiment/scripts/run_coracmg_prompt_experiment.py \
-  --limit 945 --concurrency 8
+# with top-5 exemplars (paper condition)
+python experiment/scripts/run_p2_tool_generation.py --no-exemplar-cap \
+  --output experiment/outputs/leakage/p2_tool_495_5ex.jsonl
+
+# without retrieval (ablation condition)
+python experiment/scripts/run_p2_tool_generation.py --no-retrieval \
+  --output experiment/outputs/leakage/p2_tool_495_noretrieval.jsonl
 ```
 
-The diagnostic uses CoRaCMG `SIMILAR_PROMPT`, one exemplar, no Conventional
-constraint, and DeepSeek-V3.2. It reads top-1 exemplars (after self-exclusion)
-from `experiment/outputs/retrieval/top5_945.jsonl`, distributed in the release
-archive. See
-`experiment/results/coracmg_prompt_945/cora_prompt_945_diagnostic.md`.
+Both conditions use the same model (`deepseek-chat`, i.e., DeepSeek-V3.2),
+temperature 0, and at most 1,024 output tokens; only the exemplars differ.
 
-## Metrics
+## Scoring (CoRaCMG protocol)
 
-Two pipelines are used:
+```bash
+python experiment/scripts/score_p2_test_plugins_coracmg.py \
+  --test experiment/outputs/leakage/leakage_test_495.jsonl \
+  --p2-tool-5ex experiment/outputs/leakage/p2_tool_495_5ex.jsonl \
+  --output-csv experiment/results/p2_495/p2_test495_plugin_scores_coracmg.csv \
+  --output-md experiment/results/p2_495/p2_test495_plugin_scores_coracmg.md
 
-1. **Table 3 pipeline**: sacrebleu BLEU, rouge_score ROUGE-L, NLTK METEOR,
-   PTB-tokenized Cider.
-2. **CoRaCMG pipeline**: GLEU, HF-style ROUGE BootstrapAggregator, NLTK METEOR,
-   custom Cider.
+python experiment/scripts/score_p2_ablation_coracmg.py \
+  --off experiment/outputs/leakage/p2_tool_495_noretrieval.jsonl \
+  --on experiment/outputs/leakage/p2_tool_495_5ex.jsonl \
+  --output-csv experiment/results/p2_495/retrieval_ablation_coracmg.csv \
+  --output-md experiment/results/p2_495/retrieval_ablation_coracmg.md
+```
 
-Do not compare numbers across pipelines without reading the metric footnotes.
+Metrics: BLEU is corpus-level GLEU computed with CoRaCMG's tokenizer;
+ROUGE-L is the corpus-level `rouge_score` BootstrapAggregator F-measure;
+METEOR is the mean of per-sentence NLTK `single_meteor_score` with
+`word_tokenize`; CIDEr uses CoRaCMG's custom tokenizer and CiderScorer on the
+`eval.py` scale (scorer output multiplied by 10).
+
+Both scripts sort the query ids so the sample order is fixed.
+
+## Expected results (Table 3)
+
+| Setting | BLEU (GLEU) | CIDEr | METEOR | ROUGE-L |
+|---|---:|---:|---:|---:|
+| Auto Commit Message | 4.12 | 3.000 | 1.30 | 5.73 |
+| AI Commit | 3.21 | 0.016 | 17.39 | 11.40 |
+| Commit Sage | 5.18 | 0.194 | 18.98 | 14.24 |
+| CoRaCommit w/o retrieval | 6.09 | 5.154 | 20.37 | 19.25 |
+| CoRaCommit | 8.74 | 8.626 | 20.99 | 23.23 |
+
+The same values are stored in
+`experiment/results/p2_495/p2_test495_plugin_scores_coracmg.csv` (comparison)
+and `experiment/results/p2_495/retrieval_ablation_coracmg.csv` (ablation).
+
+Note: `rouge_score`'s BootstrapAggregator uses Monte-Carlo resampling, so
+ROUGE-L can vary by up to about 0.1 across reruns; the other metrics are
+deterministic. The values above are the ones reported in the paper.
+
+## Legacy 945-sample runs
+
+The artifact also retains the earlier 945-sample runs, which use the Table 3
+metric pipeline (sacrebleu BLEU, `rouge_score` ROUGE-L, NLTK METEOR,
+PTB/pycocoevalcap CIDEr). They are not the numbers reported in the paper and
+are kept for reference under `experiment/results/table3/` and
+`experiment/outputs/`; see `experiment/scripts/score_merged.py`,
+`score_p2_comparison_table3.py`, and `score_p2_tool_table3.py`.
