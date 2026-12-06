@@ -5,10 +5,12 @@
 #   ./scripts/smoke_e2e.sh
 set -euo pipefail
 
+ENV_FILE="${ENV_FILE:-.env}"
+
 env_port() {
   local name="$1" default="$2" value=""
-  if [ -f .env ]; then
-    value="$(grep -E "^${name}=" .env | tail -n 1 | cut -d= -f2- | tr -d '\r')"
+  if [ -f "$ENV_FILE" ]; then
+    value="$(grep -E "^${name}=" "$ENV_FILE" | tail -n 1 | cut -d= -f2- | tr -d '\r')"
   fi
   printf '%s' "${value:-$default}"
 }

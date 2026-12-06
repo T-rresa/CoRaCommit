@@ -64,16 +64,17 @@ services:
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
       - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_ROOT_HOST=${MYSQL_ROOT_HOST:-%}
     ports:
       - "${MYSQL_HOST_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --protocol=TCP -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 15
-      start_period: 30s
+      start_period: 60s
 
   db-init:
     build:
@@ -90,7 +91,7 @@ services:
       - DB_USER=${DB_USER}
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_NAME=${DB_NAME}
-    command: ["sh", "-c", "npm run init-db && npm run init-model-scores"]
+    command: ["sh", "-c", "i=0; until npm run init-db; do i=$((i+1)); if [ $i -ge 30 ]; then exit 1; fi; echo 'MySQL not ready, retrying...'; sleep 2; done; npm run init-model-scores"]
     restart: "no"
 
   node-api:

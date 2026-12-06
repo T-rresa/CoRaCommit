@@ -25,6 +25,9 @@ the host port.
 ## MySQL errors
 
 - `Access denied`: `MYSQL_ROOT_PASSWORD` and `DB_PASSWORD` must match in `.env`.
+- `Access denied for user 'root'@'172.x.x.x'`: keep `MYSQL_ROOT_HOST=%` in
+  `.env`. If you change it after the first start, remove the MySQL volume
+  (`docker compose -f docker-compose.release.yml down -v`) and start again.
 - `Unknown database`: `MYSQL_DATABASE` and `DB_NAME` must match.
 - Schema missing: run
   ```bash
