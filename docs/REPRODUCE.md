@@ -13,12 +13,21 @@ pip install -r experiment/requirements.txt
 python -m nltk.downloader punkt punkt_tab wordnet omw-1.4
 ```
 
-CIDEr uses CoRaCMG's metric code, so clone CoRaCMG and point
-`CORACMG_METRIC_DIR` at its metric directory:
+CIDEr uses CoRaCMG's metric code. Clone the repository and pin the commit used
+for the reported results:
 
 ```bash
 git clone https://github.com/riverBag/CoRaCMG /path/to/CoRaCMG
+git -C /path/to/CoRaCMG checkout b47d9792662944c822dabe869acc2b8a47749210
 export CORACMG_METRIC_DIR=/path/to/CoRaCMG/scripts/metric
+```
+
+PowerShell:
+
+```powershell
+git clone https://github.com/riverBag/CoRaCMG C:\path\to\CoRaCMG
+git -C C:\path\to\CoRaCMG checkout b47d9792662944c822dabe869acc2b8a47749210
+$env:CORACMG_METRIC_DIR = "C:\path\to\CoRaCMG\scripts\metric"
 ```
 
 Generation calls SiliconFlow's OpenAI-compatible endpoint; put the key in
@@ -28,18 +37,32 @@ Generation calls SiliconFlow's OpenAI-compatible endpoint; put the key in
 SILICONFLOW_API_KEY=...
 ```
 
+Scoring alone does not need an API key: the generated outputs are tracked.
+
 ## Inputs
+
+All inputs needed for scoring are tracked under `experiment/results/p2_495/`:
 
 | Input | Path |
 |---|---|
-| 495-query test set | `experiment/outputs/leakage/leakage_test_495.jsonl` |
-| Strict P2 top-5 exemplars | `experiment/outputs/leakage/top5_p2_strict_495.jsonl` |
+| 495-query test set | `experiment/results/p2_495/leakage_test_495.jsonl` |
+| Strict P2 top-5 exemplars (gzip) | `experiment/results/p2_495/top5_p2_strict_495.jsonl.gz` |
 | Repository-disjoint split | `experiment/results/p2_495/split_repo_disjoint_22.json` |
-| Plugin outputs (aligned, re-scored on the 495 ids) | `experiment/outputs/plugin_comparison/merged_aligned_945_scored_hf.jsonl` |
-| CoRaCommit outputs (paper condition) | `experiment/outputs/leakage/p2_tool_495_5ex.jsonl` |
-| CoRaCommit outputs (no retrieval) | `experiment/outputs/leakage/p2_tool_495_noretrieval.jsonl` |
+| Plugin outputs (aligned, re-scored on the 495 ids) | `experiment/results/p2_495/merged_aligned_945_scored_hf.jsonl` |
+| CoRaCommit outputs (paper condition) | `experiment/results/p2_495/p2_tool_495_5ex.jsonl` |
+| CoRaCommit outputs (no retrieval) | `experiment/results/p2_495/p2_tool_495_noretrieval.jsonl` |
+
+The scoring commands below read these paths directly. The generation commands
+use `experiment/outputs/`; run `scripts/prepare_repro.sh` (or
+`scripts/prepare_repro.ps1` on Windows) once to materialize those files from
+the tracked copies.
 
 ## Test set and retrieval
+
+The tracked 495-query test set and top-5 exemplars are the ones used in the
+paper, so scoring can be reproduced without rebuilding them. To rebuild them,
+place the full ApacheCM-derived corpus under `resource/` (see the dataset link
+in the top-level README) and run:
 
 ```bash
 python experiment/scripts/build_leakage_split.py
@@ -54,12 +77,18 @@ two early-2014 P2a fallback queries leaves the 495-query test set.
 ## Generation
 
 ```bash
+./scripts/prepare_repro.sh
+
 # with top-5 exemplars (paper condition)
 python experiment/scripts/run_p2_tool_generation.py --no-exemplar-cap \
+  --test experiment/outputs/leakage/leakage_test_495.jsonl \
+  --top5 experiment/outputs/leakage/top5_p2_strict_495.jsonl \
   --output experiment/outputs/leakage/p2_tool_495_5ex.jsonl
 
 # without retrieval (ablation condition)
 python experiment/scripts/run_p2_tool_generation.py --no-retrieval \
+  --test experiment/outputs/leakage/leakage_test_495.jsonl \
+  --top5 experiment/outputs/leakage/top5_p2_strict_495.jsonl \
   --output experiment/outputs/leakage/p2_tool_495_noretrieval.jsonl
 ```
 
@@ -70,16 +99,18 @@ temperature 0, and at most 1,024 output tokens; only the exemplars differ.
 
 ```bash
 python experiment/scripts/score_p2_test_plugins_coracmg.py \
-  --test experiment/outputs/leakage/leakage_test_495.jsonl \
-  --p2-tool-5ex experiment/outputs/leakage/p2_tool_495_5ex.jsonl \
-  --output-csv experiment/results/p2_495/p2_test495_plugin_scores_coracmg.csv \
-  --output-md experiment/results/p2_495/p2_test495_plugin_scores_coracmg.md
+  --scored experiment/results/p2_495/merged_aligned_945_scored_hf.jsonl \
+  --test experiment/results/p2_495/leakage_test_495.jsonl \
+  --p2-tool-5ex experiment/results/p2_495/p2_tool_495_5ex.jsonl \
+  --output-csv experiment/outputs/reports/p2_test495_plugin_scores_coracmg.csv \
+  --output-md experiment/outputs/reports/p2_test495_plugin_scores_coracmg.md
 
 python experiment/scripts/score_p2_ablation_coracmg.py \
-  --off experiment/outputs/leakage/p2_tool_495_noretrieval.jsonl \
-  --on experiment/outputs/leakage/p2_tool_495_5ex.jsonl \
-  --output-csv experiment/results/p2_495/retrieval_ablation_coracmg.csv \
-  --output-md experiment/results/p2_495/retrieval_ablation_coracmg.md
+  --test experiment/results/p2_495/leakage_test_495.jsonl \
+  --off experiment/results/p2_495/p2_tool_495_noretrieval.jsonl \
+  --on experiment/results/p2_495/p2_tool_495_5ex.jsonl \
+  --output-csv experiment/outputs/reports/retrieval_ablation_coracmg.csv \
+  --output-md experiment/outputs/reports/retrieval_ablation_coracmg.md
 ```
 
 Metrics: BLEU is corpus-level GLEU computed with CoRaCMG's tokenizer;

@@ -1,0 +1,33 @@
+name: Artifact check
+
+on:
+  push:
+    branches: [main, master, experiment-artifacts]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build VSIX and release bundle
+        run: bash scripts/package_release.sh
+
+      - name: Verify bundle and checksums
+        run: python scripts/verify_release.py

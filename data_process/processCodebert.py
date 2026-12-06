@@ -1,13 +1,16 @@
 import numpy as np
 import pickle
+from pathlib import Path
 
-with open("E:\Projects/vs_code_plugins/auto_gen_message/resource/embeddings/codebert_diff_index.pkl", "rb") as f:
+RESOURCE = Path(__file__).resolve().parents[1] / "resource"
+
+with open(RESOURCE / "embeddings" / "codebert_diff_index.pkl", "rb") as f:
     cb = pickle.load(f)
 
 emb = cb["embeddings"]
 N = emb.shape[0]
 
-np.save("E:\Projects/vs_code_plugins/auto_gen_message/resource/embeddings/codebert.vecs.npy", emb.astype("float32"))
-np.save("E:\Projects/vs_code_plugins/auto_gen_message/resource/embeddings/codebert.doc_ids.npy", np.arange(N))  
+np.save(RESOURCE / "embeddings" / "codebert.vecs.npy", emb.astype("float32"))
+np.save(RESOURCE / "embeddings" / "codebert.doc_ids.npy", np.arange(N))
 
 print("CodeBERT migrated:", emb.shape)

@@ -1,7 +1,10 @@
 import pickle
 import json
+from pathlib import Path
 
-with open("E:\Projects/vs_code_plugins/auto_gen_message/resource/embeddings/jina_diff_index_fixed.pkl", "rb") as f:
+RESOURCE = Path(__file__).resolve().parents[1] / "resource"
+
+with open(RESOURCE / "embeddings" / "jina_diff_index_fixed.pkl", "rb") as f:
     jina = pickle.load(f)
 
 raw_items = jina["raw_items"]
@@ -13,7 +16,7 @@ for i, item in enumerate(raw_items):
     docs.append(item)
 
 # 存成唯一文本库
-with open("E:\Projects/vs_code_plugins/auto_gen_message/resource/docs.jsonl", "w", encoding="utf-8") as f:
+with open(RESOURCE / "docs.jsonl", "w", encoding="utf-8") as f:
     for d in docs:
         f.write(json.dumps(d, ensure_ascii=False) + "\n")
 

@@ -1,8 +1,12 @@
 import numpy as np
 import pickle
+from pathlib import Path
 from backend.app.embedding.bm25 import BM25Index
 import BM25
-with open("E:\Projects/vs_code_plugins/auto_gen_message/resource/bm25/bm25_diff_index.pkl", "rb") as f:
+
+RESOURCE = Path(__file__).resolve().parents[1] / "resource"
+
+with open(RESOURCE / "bm25" / "bm25_diff_index.pkl", "rb") as f:
     old = pickle.load(f)
 
 bm25 :BM25= old["bm25"]
@@ -17,7 +21,7 @@ bm25_index = BM25Index(
     b=bm25.b,
 )
 
-with open("E:\Projects/vs_code_plugins/auto_gen_message/resource/bm25/bm25.index.pkl", "wb") as f:
+with open(RESOURCE / "bm25" / "bm25.index.pkl", "wb") as f:
     pickle.dump(bm25_index, f)
 
 print("BM25 migrated")
