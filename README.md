@@ -297,6 +297,9 @@ instance or three-terminal setup is needed.
 - Diffs are preprocessed locally (tokens/credentials masked) before being sent
   to the backend and LLM provider.
 - A self-hosted deployment keeps diffs and feedback on your server.
+- Usage-data recording can be disabled in the sidebar under **Usage Data**.
+  When disabled, no feedback is sent to the backend and no feedback records are
+  stored.
 - See [`docs/PRIVACY_SECURITY.md`](docs/PRIVACY_SECURITY.md).
 
 ## License and citation

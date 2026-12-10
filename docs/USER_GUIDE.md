@@ -98,6 +98,11 @@ When a candidate is selected or edited, CoRaCommit records:
 - whether it was edited;
 - the exemplars used.
 
+This recording can be disabled in the sidebar under **Usage Data → Allow
+recording usage data for model recommendation**. When disabled, the extension
+does not send feedback to the backend, so no feedback records or score updates
+are stored.
+
 A background worker scores the candidates and updates global and
 exemplar-level model scores. The leaderboard shows the current ranking.
 

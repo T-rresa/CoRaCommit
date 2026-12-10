@@ -6,7 +6,12 @@ const { EVAL_JOB_DELAY_MS } = require('../config/settings');
 exports.saveFeedback = async (req, res) => {
     try {
         const data = req.body;
-        
+
+        if (data.record_usage_data === false) {
+            logger.info('API', 'Feedback storage disabled by user');
+            return res.json({ status: "skipped", message: "Usage data recording is disabled" });
+        }
+
         // Basic Validation
         if (!data.user_id || !data.final_message) {
             return res.status(400).json({ error: "Missing required fields" });

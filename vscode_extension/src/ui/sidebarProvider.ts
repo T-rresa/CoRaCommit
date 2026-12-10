@@ -148,7 +148,8 @@ export class SidebarProvider implements vscode.WebviewViewProvider {
                     template: Settings.template,
                     language: Settings.language,
                     useCustomTemplate: Settings.useCustomTemplate,
-                    customTemplate: Settings.customTemplate
+                    customTemplate: Settings.customTemplate,
+                    recordUsageData: Settings.recordUsageData
                 }
             });
         } catch (error: any) {

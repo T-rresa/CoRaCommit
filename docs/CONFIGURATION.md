@@ -12,6 +12,7 @@
 | `auto-gen-message.useCustomTemplate` | `false` | Use the custom template |
 | `auto-gen-message.customTemplate` | empty | Custom template text |
 | `auto-gen-message.mockLLM` | `false` | Use backend mock LLM |
+| `auto-gen-message.recordUsageData` | `true` | Allow sending feedback records (candidate messages, selected model, edits) to the backend for model recommendation. Disable to stop sending usage data. |
 
 API keys are **not** settings; they are stored in VS Code SecretStorage via the
 sidebar.

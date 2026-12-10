@@ -21,6 +21,7 @@
     let customTemplateGroup;
     let customTemplateArea;
     let manualExamplesCheck;
+    let recordUsageDataCheck;
     let examplesSection;
     let examplesList;
     let btnGenerate;
@@ -67,6 +68,7 @@
         customTemplateGroup = document.getElementById('customTemplateGroup');
         customTemplateArea = document.getElementById('customTemplate');
         manualExamplesCheck = document.getElementById('manualExamples');
+        recordUsageDataCheck = document.getElementById('recordUsageData');
         examplesSection = document.getElementById('examplesSection');
         examplesList = document.getElementById('examplesList');
         btnGenerate = document.getElementById('btn-generate');
@@ -99,6 +101,7 @@
     function saveState() {
         const state = {
             manualExamplesChecked: manualExamplesCheck ? manualExamplesCheck.checked : false,
+            recordUsageDataChecked: recordUsageDataCheck ? recordUsageDataCheck.checked : true,
             fetchedExamples: fetchedExamples,
             sourceCustomChecked: sourceCustomRadio ? sourceCustomRadio.checked : false,
             templateValue: templateSelect ? templateSelect.value : '',
@@ -183,6 +186,7 @@
 
         // Restore UI States
         if (manualExamplesCheck) manualExamplesCheck.checked = state.manualExamplesChecked;
+        if (recordUsageDataCheck) recordUsageDataCheck.checked = state.recordUsageDataChecked !== false;
 
         if (sourceCustomRadio && sourceSystemRadio) {
             if (state.sourceCustomChecked) sourceCustomRadio.checked = true;
@@ -371,6 +375,13 @@
                 const isManual = manualExamplesCheck.checked;
                 if (examplesSection) examplesSection.style.display = isManual ? 'block' : 'none';
                 updateGenerateButton();
+                saveState();
+            });
+        }
+
+        if (recordUsageDataCheck) {
+            recordUsageDataCheck.addEventListener('change', () => {
+                vscode.postMessage({ type: 'setRecordUsageData', value: recordUsageDataCheck.checked });
                 saveState();
             });
         }
@@ -867,6 +878,10 @@
                     } else {
                          languageSelect.value = message.currentSettings.language || 'en';
                     }
+                }
+
+                if (recordUsageDataCheck && message.currentSettings && message.forceSync) {
+                    recordUsageDataCheck.checked = message.currentSettings.recordUsageData !== false;
                 }
 
                 if (message.keyStatus) {
