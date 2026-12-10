@@ -106,10 +106,6 @@ code --install-extension release/coracommit-2.1.0.vsix
 
 Then reload the VS Code window (`Developer: Reload Window`).
 
-> 📷 **Screenshot placeholder:** `docs/images/extension-installed.png` — the
-> Extensions view showing `CoRaCommit` installed, or the CoRaCommit icon in the
-> activity bar after reload.
-
 #### 3. Configure and use
 
 1. Open the CoRaCommit sidebar in VS Code.
@@ -125,14 +121,11 @@ Then reload the VS Code window (`Developer: Reload Window`).
 7. Compare candidates, select or edit one, and commit.
 8. Open the leaderboard to inspect feedback-driven model scores.
 
-> 📷 **Screenshot placeholder:** `docs/images/sidebar.png` — the sidebar with a
-> staged diff, API key status, model selection, and the **Generate** button.
+![CoRaCommit sidebar](docs/images/sidebar.png)
 
-> 📷 **Screenshot placeholder:** `docs/images/candidates.png` — three candidate
-> messages with model names and latency, one selected, and the edit/commit area.
+![Candidate messages](docs/images/candidates.png)
 
-> 📷 **Screenshot placeholder:** `docs/images/leaderboard.png` — the model
-> leaderboard and 7-day usage trend.
+![Model leaderboard](docs/images/leaderboard.png)
 
 **What you should see**
 
@@ -304,6 +297,9 @@ instance or three-terminal setup is needed.
 - Diffs are preprocessed locally (tokens/credentials masked) before being sent
   to the backend and LLM provider.
 - A self-hosted deployment keeps diffs and feedback on your server.
+- Usage-data recording can be disabled in the sidebar under **Usage Data**.
+  When disabled, no feedback is sent to the backend and no feedback records are
+  stored.
 - See [`docs/PRIVACY_SECURITY.md`](docs/PRIVACY_SECURITY.md).
 
 ## License and citation

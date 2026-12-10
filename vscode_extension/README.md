@@ -60,11 +60,9 @@ code --install-extension coracommit-2.1.0.vsix
 The first Generate may take 10–30 s while the backend loads CodeBERT. Without an
 API key, see the mock mode section below; messages start with `[MOCK:<model>]`.
 
-> 📷 **Screenshot placeholder:** `media/screenshots/sidebar.png` — the
-> CoRaCommit sidebar with a staged diff and the Generate button.
+![CoRaCommit sidebar](media/screenshots/sidebar.png)
 
-> 📷 **Screenshot placeholder:** `media/screenshots/candidates.png` — candidate
-> messages with model names and latency.
+![Candidate messages](media/screenshots/candidates.png)
 
 ## Development
 

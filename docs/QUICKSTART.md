@@ -103,8 +103,7 @@ Set the backend URL in VS Code settings if the default is not used:
 Open the CoRaCommit sidebar, set an API key, stage a change, and click
 **Generate**.
 
-> 📷 **Screenshot placeholder:** `docs/images/sidebar.png` — the sidebar with a
-> staged diff and the **Generate** button.
+![CoRaCommit sidebar](images/sidebar.png)
 
 ### First success checklist
 
@@ -224,6 +223,8 @@ This path does not call any external LLM API.
 
 ## Smoke test
 
+Service and retrieval check:
+
 ```bash
 ./scripts/smoke_test.sh
 ```
@@ -232,6 +233,19 @@ Windows:
 
 ```powershell
 .\scripts\smoke_test.ps1
+```
+
+End-to-end mock-mode check (generation, feedback, and leaderboard) with
+`ALLOW_MOCK_LLM=true`:
+
+```bash
+ENV_FILE=.env ./scripts/smoke_e2e.sh
+```
+
+Windows:
+
+```powershell
+.\scripts\smoke_e2e.ps1
 ```
 
 ## Next

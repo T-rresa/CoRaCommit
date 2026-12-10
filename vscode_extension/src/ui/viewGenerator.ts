@@ -115,6 +115,15 @@ export class ViewGenerator {
                     </div>
                 </div>
 
+                <div style="margin-bottom: 15px; border: 1px solid var(--vscode-widget-border); padding: 10px;">
+                    <div style="font-weight:bold; margin-bottom:6px;">🔒 Usage Data</div>
+                    <div class="form-group checkbox-group" style="margin-bottom:4px;">
+                        <input type="checkbox" id="recordUsageData">
+                        <label for="recordUsageData" style="margin-bottom:0">Allow recording usage data for model recommendation</label>
+                    </div>
+                    <div class="template-hint" style="margin:0;">Records candidate messages, the selected model, and whether the message was edited. Disable to stop sending feedback to the backend.</div>
+                </div>
+
                 <div class="form-group checkbox-group" style="margin-bottom: 5px;">
                     <input type="checkbox" id="manualExamples">
                     <label for="manualExamples" style="margin-bottom:0">Select Examples Manually</label>

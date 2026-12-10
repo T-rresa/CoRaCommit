@@ -45,6 +45,11 @@ export class SidebarMessageHandler {
                 await this._refreshCallback(true);
                 break;
             }
+            case 'setRecordUsageData': {
+                const config = vscode.workspace.getConfiguration('auto-gen-message');
+                await config.update('recordUsageData', !!data.value, vscode.ConfigurationTarget.Global);
+                break;
+            }
         }
     }
 

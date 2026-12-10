@@ -43,10 +43,6 @@ Keys are stored in VS Code SecretStorage. They are not written to
 Each model family calls its provider endpoint directly (`api.openai.com`,
 DashScope, or `api.deepseek.com`).
 
-> 📷 **Screenshot placeholder:** `docs/images/api-keys.png` — the API Keys
-> block with GPT/Qwen/DeepSeek buttons and the status lines showing
-> **Configured**.
-
 After saving a key, the matching status line should change from **Not set** to
 **Configured**. The key is stored in VS Code SecretStorage, not in
 `settings.json`.
@@ -79,9 +75,6 @@ Click **Generate**. The extension:
 The first run may be slower while the backend loads the embedding model and
 index (typically 10–30 s). Later runs reuse the loaded model.
 
-> 📷 **Screenshot placeholder:** `docs/images/generating.png` — the sidebar
-> while **Generate** is running, or the candidate panel immediately after.
-
 ## 6. Compare and commit
 
 The candidate panel shows each model, its message, and latency.
@@ -90,8 +83,7 @@ The candidate panel shows each model, its message, and latency.
 - Edit the message if needed.
 - Commit normally from VS Code.
 
-> 📷 **Screenshot placeholder:** `docs/images/candidates.png` — three candidate
-> rows with model names, latency, one selected, and the edit/commit area.
+![Candidate messages](images/candidates.png)
 
 If multiple models are enabled, each candidate row is labeled with its model
 name. The selected row is highlighted; editing the message before committing
@@ -106,11 +98,15 @@ When a candidate is selected or edited, CoRaCommit records:
 - whether it was edited;
 - the exemplars used.
 
+This recording can be disabled in the sidebar under **Usage Data → Allow
+recording usage data for model recommendation**. When disabled, the extension
+does not send feedback to the backend, so no feedback records or score updates
+are stored.
+
 A background worker scores the candidates and updates global and
 exemplar-level model scores. The leaderboard shows the current ranking.
 
-> 📷 **Screenshot placeholder:** `docs/images/leaderboard.png` — the model
-> leaderboard and the 7-day usage trend.
+![Model leaderboard](images/leaderboard.png)
 
 The leaderboard updates after the background worker finishes scoring; it is a
 suggestion, not an automatic replacement of your chosen model.

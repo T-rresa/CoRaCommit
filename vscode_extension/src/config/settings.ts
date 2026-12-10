@@ -33,6 +33,10 @@ export class Settings {
         return this.config.get<boolean>('mockLLM') || false;
     }
 
+    static get recordUsageData(): boolean {
+        return this.config.get<boolean>('recordUsageData') ?? true;
+    }
+
     static get apiUrl(): string {
         const configured = this.config.get<string>('apiUrl') || 'http://localhost:3001/api';
         return configured.replace(/\/+$/, '');
